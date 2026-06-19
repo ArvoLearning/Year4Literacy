@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Architects – Session 8</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --when:    #3a86ff;
+  --because: #e63946;
+  --gold:    #ffd166;
+  --teal:    #06d6a0;
+  --purple:  #7b2d8b;
+  --dark:    #1a1a2e;
+  --ink:     #1a1a2e;
+  --slate:   #2d3561;
+  --cream:   #f8f9fa;
+  --white:   #ffffff;
+  --soft:    #eef2ff;
+}
+
+* { box-sizing:border-box; margin:0; padding:0; }
+
+body {
+  font-family:'Quicksand',sans-serif;
+  background: linear-gradient(160deg,#0f0c29 0%,#302b63 50%,#24243e 100%);
+  min-height:100vh; overflow-x:hidden; color:var(--white);
+}
+
+/* ── star field ── */
+.star { position:fixed; border-radius:50%; background:white; pointer-events:none; animation:twinkle linear infinite; z-index:0; }
+@keyframes twinkle { 0%,100%{opacity:.1;transform:scale(.8)} 50%{opacity:.9;transform:scale(1.2)} }
+
+#app { position:relative; z-index:1; max-width:980px; margin:0 auto; padding:22px 16px 90px; }
+
+/* ── ANIMATIONS ── */
+@keyframes popIn  { from{opacity:0;transform:translateY(-24px) scale(.9)} to{opacity:1;transform:none} }
+@keyframes slideUp{ from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:none} }
+@keyframes shake  { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+@keyframes glow   { 0%,100%{box-shadow:0 0 8px var(--gold)} 50%{box-shadow:0 0 22px var(--gold),0 0 40px var(--gold)} }
+
+/* ── HEADER ── */
+.hdr {
+  background:linear-gradient(135deg,var(--slate),#4a1f6e);
+  border-radius:28px; border:4px solid rgba(255,255,255,.18);
+  padding:24px 28px; margin-bottom:20px;
+  box-shadow:0 12px 40px rgba(0,0,0,.5);
+  position:relative; overflow:hidden;
+  animation:popIn .7s cubic-bezier(.34,1.56,.64,1) both;
+}
+.hdr::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+.hdr-row { display:flex; align-items:center; gap:18px; position:relative; z-index:1; }
+.hdr-badge { flex-shrink:0; background:rgba(255,255,255,.12); border-radius:50%; width:76px; height:76px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:3px solid var(--gold); }
+.hdr-badge .bn { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.9rem; color:var(--gold); line-height:1; }
+.hdr-badge .bof { font-size:.52rem; font-weight:700; color:rgba(255,255,255,.6); }
+.hdr-text .eyebrow { font-family:'Baloo 2',sans-serif; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--gold); margin-bottom:4px; }
+.hdr-text h1 { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:clamp(1.45rem,4.2vw,2.3rem); color:white; line-height:1.15; }
+.hdr-text .sub { font-size:.82rem; font-weight:600; color:rgba(255,255,255,.7); margin-top:5px; }
+.hdr-icon { flex-shrink:0; font-size:3.2rem; }
+
+/* ── TABS ── */
+.tab-row { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; animation:popIn .8s .1s cubic-bezier(.34,1.56,.64,1) both; }
+.tab-btn { flex:1; min-width:88px; background:rgba(255,255,255,.08); border:3px solid rgba(255,255,255,.18); border-radius:18px; padding:10px 6px; cursor:pointer; transition:all .22s; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.76rem; display:flex; flex-direction:column; align-items:center; gap:3px; color:rgba(255,255,255,.7); }
+.tab-btn .ti { font-size:1.4rem; }
+.tab-btn.active { background:var(--gold); color:var(--dark); border-color:var(--gold); transform:translateY(-4px) scale(1.04); box-shadow:0 6px 18px rgba(255,209,102,.35); color:#1a1000; }
+.tab-btn:hover:not(.active) { background:rgba(255,255,255,.14); transform:translateY(-2px); color:white; }
+
+/* ── PANELS ── */
+.panel { background:rgba(255,255,255,.07); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-radius:26px; border:3px solid rgba(255,255,255,.15); display:none; overflow:hidden; animation:slideUp .4s ease both; }
+.panel.active { display:block; }
+.ph { display:flex; align-items:center; gap:14px; padding:18px 24px; }
+.ph.c0 { background:linear-gradient(120deg,#e63946,#b52232); }
+.ph.c1 { background:linear-gradient(120deg,#3a86ff,#1563cc); }
+.ph.c2 { background:linear-gradient(120deg,var(--teal),#059669); }
+.ph.c3 { background:linear-gradient(120deg,var(--purple),#c084e8); }
+.ph.c4 { background:linear-gradient(120deg,#f77f00,#d62828); }
+.ph.c5 { background:linear-gradient(120deg,var(--slate),#2d1b69); }
+.ph-icon { width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.2); display:flex; align-items:center; justify-content:center; font-size:1.55rem; flex-shrink:0; border:3px solid rgba(255,255,255,.5); }
+.ph-title h2 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.2rem; color:white; }
+.ph-title p { font-size:.75rem; color:rgba(255,255,255,.85); margin-top:2px; }
+.ph-time { margin-left:auto; flex-shrink:0; background:rgba(255,255,255,.2); border-radius:20px; padding:5px 14px; font-size:.72rem; font-weight:700; color:white; }
+.pb { padding:26px; }
+
+/* ── LI + SC ── */
+.li-box { background:rgba(58,134,255,.18); border:3px solid var(--when); border-radius:18px; padding:16px 20px; margin-bottom:14px; }
+.li-box .tag { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.85rem; color:var(--when); margin-bottom:6px; }
+.li-box p { font-size:.9rem; font-weight:600; line-height:1.65; color:rgba(255,255,255,.9); }
+.sc-box { background:rgba(6,214,160,.12); border:3px solid var(--teal); border-radius:18px; padding:16px 20px; margin-bottom:18px; }
+.sc-box .tag { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.85rem; color:var(--teal); margin-bottom:10px; }
+.sc-row { display:flex; gap:10px; align-items:flex-start; margin-bottom:9px; font-size:.87rem; font-weight:600; line-height:1.55; color:rgba(255,255,255,.88); }
+.sc-dot { width:24px; height:24px; border:3px solid var(--teal); border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.78rem; margin-top:1px; background:transparent; cursor:pointer; transition:all .2s; color:transparent; }
+.sc-dot.done { background:var(--teal); color:white; }
+
+/* ── HOOK ── */
+.hook-wrap { background:rgba(255,255,255,.06); border:3px solid rgba(255,255,255,.18); border-radius:20px; padding:22px; margin-bottom:18px; }
+.hook-wrap .hk-label { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; color:var(--gold); margin-bottom:14px; text-align:center; }
+.sentence-compare { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
+@media(max-width:540px){ .sentence-compare { grid-template-columns:1fr; } }
+.sc-bubble { border-radius:18px; padding:18px; text-align:center; cursor:pointer; transition:all .25s; border:3px solid transparent; position:relative; }
+.sc-bubble.simple-s { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.2); }
+.sc-bubble.complex-s { background:rgba(58,134,255,.15); border-color:var(--when); }
+.sc-bubble .sc-b-label { font-family:'Baloo 2',sans-serif; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; margin-bottom:10px; }
+.simple-s .sc-b-label { color:rgba(255,255,255,.5); }
+.complex-s .sc-b-label { color:var(--when); }
+.sc-bubble .sc-b-text { font-family:'Baloo 2',sans-serif; font-size:1.1rem; font-weight:600; line-height:1.5; color:white; }
+.sc-bubble:hover { transform:translateY(-4px); }
+.sc-bubble.picked { animation:glow .8s ease 2; }
+.hook-reveal { display:none; background:rgba(6,214,160,.15); border:3px solid var(--teal); border-radius:16px; padding:16px; margin-top:6px; font-size:.88rem; font-weight:700; color:rgba(255,255,255,.9); line-height:1.7; }
+.hook-reveal.show { display:block; animation:slideUp .35s ease; }
+
+/* ── RULE CARDS ── */
+.conj-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px; }
+@media(max-width:560px){ .conj-pair { grid-template-columns:1fr; } }
+.conj-card { border-radius:22px; padding:22px; border:4px solid; position:relative; overflow:hidden; }
+.conj-card.cc-when { background:rgba(58,134,255,.15); border-color:var(--when); }
+.conj-card.cc-because { background:rgba(230,57,70,.15); border-color:var(--because); }
+.conj-card .cc-word { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:2.4rem; margin-bottom:4px; }
+.cc-when .cc-word { color:var(--when); }
+.cc-because .cc-word { color:var(--because); }
+.conj-card .cc-meaning { font-size:.78rem; font-weight:700; color:rgba(255,255,255,.65); margin-bottom:14px; text-transform:uppercase; letter-spacing:.07em; }
+.rule-block { background:rgba(255,255,255,.07); border-radius:14px; padding:12px; margin-bottom:10px; }
+.rule-block .rb-rule { font-size:.76rem; font-weight:700; color:rgba(255,255,255,.55); margin-bottom:6px; }
+.rule-block .rb-example { font-family:'Baloo 2',sans-serif; font-size:.9rem; font-weight:600; color:white; line-height:1.5; }
+.rb-example .clause-ind { background:rgba(255,209,102,.25); border-radius:6px; padding:1px 5px; color:var(--gold); }
+.rb-example .clause-dep { background:rgba(6,214,160,.2); border-radius:6px; padding:1px 5px; color:var(--teal); }
+.rb-example .conj-tag { font-weight:800; }
+.cc-when .conj-tag { color:var(--when); }
+.cc-because .conj-tag { color:var(--because); }
+.rb-example .comma-tag { color:#ff9f43; font-weight:800; font-size:1.1rem; }
+.clause-legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:20px; }
+.cl-item { display:flex; align-items:center; gap:6px; font-size:.8rem; font-weight:700; color:rgba(255,255,255,.8); }
+.cl-dot { width:14px; height:14px; border-radius:4px; }
+.cl-dot.ind { background:rgba(255,209,102,.6); }
+.cl-dot.dep { background:rgba(6,214,160,.6); }
+
+/* ── BUILDER (instruction panel) ── */
+.builder-demo { background:rgba(255,255,255,.06); border:3px solid rgba(255,255,255,.15); border-radius:20px; padding:20px; margin-bottom:18px; }
+.builder-demo h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; color:var(--gold); margin-bottom:14px; }
+.build-step { display:flex; align-items:flex-start; gap:12px; margin-bottom:12px; font-size:.87rem; font-weight:600; line-height:1.6; color:rgba(255,255,255,.88); }
+.bs-num { width:28px; height:28px; background:var(--gold); color:var(--dark); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:.88rem; flex-shrink:0; margin-top:1px; }
+
+/* ── GUIDED PRACTICE ── */
+.star-row { display:flex; justify-content:center; gap:8px; margin-bottom:18px; }
+.star-slot { font-size:1.8rem; opacity:.18; transition:all .35s; filter:grayscale(1); }
+.star-slot.lit { opacity:1; filter:none; transform:scale(1.2); filter:drop-shadow(0 0 8px gold); }
+
+.gp-item { background:rgba(255,255,255,.06); border:3px solid rgba(255,255,255,.15); border-radius:22px; padding:22px; margin-bottom:16px; position:relative; }
+.gp-tag { position:absolute; top:-16px; left:16px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.8rem; padding:4px 14px; border-radius:16px; border:2px solid rgba(255,255,255,.3); }
+.gp-tag.tw { background:var(--when); color:white; }
+.gp-tag.tb { background:var(--because); color:white; }
+.simple-pair { display:flex; gap:10px; justify-content:center; align-items:center; flex-wrap:wrap; margin:14px 0 10px; }
+.sp-bubble { background:rgba(255,255,255,.1); border:2.5px solid rgba(255,255,255,.25); border-radius:14px; padding:8px 16px; font-family:'Baloo 2',sans-serif; font-size:1rem; font-weight:600; color:white; }
+.sp-plus { font-size:1.5rem; color:var(--gold); font-weight:800; }
+.gp-prompt { text-align:center; font-size:.83rem; font-weight:700; color:rgba(255,255,255,.65); margin-bottom:14px; }
+
+/* conjunction choice */
+.conj-choice { display:flex; gap:8px; justify-content:center; margin-bottom:14px; flex-wrap:wrap; }
+.cc-btn { padding:9px 22px; border:none; border-radius:16px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:.95rem; cursor:pointer; transition:all .2s; }
+.cc-btn.bw { background:var(--when); color:white; }
+.cc-btn.bb { background:var(--because); color:white; }
+.cc-btn:hover { transform:translateY(-3px) scale(1.06); }
+.cc-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+
+/* order choice */
+.order-choice { display:none; flex-direction:column; gap:8px; margin-bottom:10px; }
+.order-choice.show { display:flex; animation:slideUp .3s ease; }
+.ord-btn { background:rgba(255,255,255,.1); border:3px solid rgba(255,255,255,.25); border-radius:14px; padding:12px 16px; font-family:'Baloo 2',sans-serif; font-size:.92rem; font-weight:600; color:white; cursor:pointer; transition:all .2s; text-align:left; }
+.ord-btn:hover { background:rgba(255,255,255,.18); transform:translateX(4px); }
+.ord-btn:disabled { opacity:.35; cursor:not-allowed; transform:none; }
+.ord-btn.correct-ord { background:rgba(6,214,160,.3); border-color:var(--teal); }
+.ord-btn.wrong-ord { background:rgba(230,57,70,.2); border-color:var(--because); animation:shake .4s ease; }
+
+.gp-result { display:none; background:rgba(6,214,160,.18); border:3px solid var(--teal); border-radius:14px; padding:14px; margin-top:10px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.95rem; color:rgba(255,255,255,.95); line-height:1.55; }
+.gp-result.show { display:block; animation:slideUp .35s ease; }
+.gp-result.wrong-fb { background:rgba(230,57,70,.18); border-color:var(--because); }
+.comma-hl { color:#ff9f43; font-weight:800; font-size:1.1rem; }
+
+/* ── INDIVIDUAL TASK ── */
+.my-task { border-radius:22px; padding:22px; margin-bottom:16px; border:3px solid; }
+.my-task.mt-when { background:rgba(58,134,255,.1); border-color:var(--when); }
+.my-task.mt-because { background:rgba(230,57,70,.1); border-color:var(--because); }
+.my-task h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; margin-bottom:10px; }
+.mt-when h3 { color:var(--when); }
+.mt-because h3 { color:var(--because); }
+.starter-chips { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.s-chip { background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.25); border-radius:12px; padding:5px 12px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.77rem; color:white; cursor:pointer; transition:all .15s; }
+.s-chip:hover { background:rgba(255,255,255,.22); transform:scale(1.04); }
+.write-box { background:rgba(255,255,255,.08); border:3px dashed rgba(255,255,255,.25); border-radius:16px; padding:14px; margin-top:10px; }
+.write-box label { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.82rem; display:block; margin-bottom:6px; }
+.mt-when .write-box label { color:var(--when); }
+.mt-because .write-box label { color:var(--because); }
+.write-box textarea { width:100%; border:none; resize:vertical; outline:none; font-family:'Baloo 2',sans-serif; font-size:1rem; color:white; background:transparent; min-height:72px; line-height:1.8; }
+.write-box textarea::placeholder { color:rgba(255,255,255,.3); font-family:'Quicksand',sans-serif; font-size:.84rem; }
+.self-check { background:rgba(58,134,255,.12); border:3px solid var(--when); border-radius:18px; padding:16px 20px; margin-top:4px; }
+.self-check p { font-size:.85rem; font-weight:700; line-height:1.65; color:rgba(255,255,255,.88); }
+
+/* ── WRAP-UP ── */
+.recap-banner { background:linear-gradient(120deg,var(--slate),#4a1f6e); border:3px solid rgba(255,255,255,.2); border-radius:22px; padding:22px; margin-bottom:18px; text-align:center; }
+.recap-banner .rb-i { font-size:2.5rem; margin-bottom:10px; }
+.recap-banner h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.22rem; color:var(--gold); margin-bottom:6px; }
+.recap-banner p { font-size:.86rem; color:rgba(255,255,255,.85); line-height:1.6; }
+.hw-card { background:rgba(255,209,102,.1); border:3px solid var(--gold); border-radius:20px; padding:20px; margin-bottom:16px; }
+.hw-card h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.02rem; color:var(--gold); margin-bottom:12px; }
+.hw-step { display:flex; gap:12px; align-items:flex-start; margin-bottom:10px; font-size:.87rem; font-weight:600; line-height:1.55; color:rgba(255,255,255,.88); }
+.hs-num { width:26px; height:26px; background:var(--gold); color:var(--dark); border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:.84rem; flex-shrink:0; }
+.final-check { background:rgba(6,214,160,.1); border:3px solid var(--teal); border-radius:20px; padding:20px; margin-bottom:16px; }
+.final-check h3 { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1.02rem; color:var(--teal); margin-bottom:12px; }
+.fc-row { display:flex; gap:10px; align-items:flex-start; cursor:pointer; margin-bottom:9px; font-size:.87rem; font-weight:600; line-height:1.55; color:rgba(255,255,255,.88); }
+.fc-box { width:22px; height:22px; border:3px solid var(--teal); border-radius:6px; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.75rem; background:transparent; color:transparent; transition:all .2s; margin-top:1px; }
+.fc-box.ticked { background:var(--teal); color:white; }
+.badge-box { display:none; background:linear-gradient(120deg,var(--purple),#3a86ff); border-radius:22px; padding:26px; text-align:center; border:4px solid var(--gold); margin-top:4px; }
+.badge-box.show { display:block; animation:slideUp .4s ease; }
+.badge-box .bb-i { font-size:3.2rem; margin-bottom:10px; }
+.badge-box h3 { font-family:'Baloo 2',sans-serif; font-weight:800; font-size:1.45rem; color:var(--gold); margin-bottom:8px; }
+.badge-box p { font-size:.88rem; color:rgba(255,255,255,.92); line-height:1.6; }
+
+/* ── NAV FOOTER ── */
+.nav-foot { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+.nav-btn { background:rgba(255,255,255,.12); color:white; border:3px solid rgba(255,255,255,.25); border-radius:18px; padding:11px 26px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:1rem; cursor:pointer; transition:all .2s; }
+.nav-btn:hover { background:rgba(255,255,255,.22); transform:translateY(-2px); }
+.nav-btn:active { transform:translateY(2px); }
+.nav-btn:disabled { opacity:.25; cursor:not-allowed; transform:none; }
+.nav-btn.next { background:var(--gold); color:var(--dark); border-color:var(--gold); }
+.step-ctr { font-family:'Baloo 2',sans-serif; font-weight:700; font-size:.82rem; color:rgba(255,255,255,.55); }
+
+/* ── CONFETTI ── */
+.c-burst { position:fixed; pointer-events:none; z-index:999; top:40%; left:50%; transform:translate(-50%,-50%); }
+.c-blob { position:absolute; font-size:1.5rem; animation:burst .85s ease-out forwards; opacity:0; }
+@keyframes burst { 0%{opacity:1;transform:translate(0,0) scale(1)} 100%{opacity:0;transform:translateX(var(--dx,60px)) translateY(var(--dy,-80px)) scale(.4) rotate(50deg)} }
+</style>
+</head>
+<body>
+
+<!-- star field -->
+<script>
+for(let i=0;i<55;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+  document.body.appendChild(s);
+}
+</script>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="hdr-badge">
+        <div class="bn">8</div>
+        <div class="bof">OF 10</div>
+      </div>
+      <div class="hdr-text">
+        <div class="eyebrow">🏛️ Literacy · Session 8 of 10</div>
+        <h1>Sentence Architects</h1>
+        <div class="sub">Building powerful complex sentences with <em>when</em> &amp; <em>because</em></div>
+      </div>
+      <div class="hdr-icon">🏗️</div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-row">
+    <div class="tab-btn active" onclick="goTo(0)"><span class="ti">🎯</span>START</div>
+    <div class="tab-btn" onclick="goTo(1)"><span class="ti">🧠</span>LEARN</div>
+    <div class="tab-btn" onclick="goTo(2)"><span class="ti">🏗️</span>BUILD</div>
+    <div class="tab-btn" onclick="goTo(3)"><span class="ti">🧩</span>COMBINE</div>
+    <div class="tab-btn" onclick="goTo(4)"><span class="ti">✏️</span>MY TURN</div>
+    <div class="tab-btn" onclick="goTo(5)"><span class="ti">🏆</span>FINISH</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 0 · HOOK + LI + SC
+  ═══════════════════════════════════════ -->
+  <div class="panel active" id="p0">
+    <div class="ph c0">
+      <div class="ph-icon">🎯</div>
+      <div class="ph-title">
+        <h2>WARM-UP — Same Ideas, Different Power!</h2>
+        <p>Discover why complex sentences pack a bigger punch</p>
+      </div>
+      <span class="ph-time">⏱ 0–5 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="hook-wrap">
+        <div class="hk-label">⚡ CAN YOU FEEL THE DIFFERENCE?</div>
+        <p style="text-align:center;font-size:.85rem;font-weight:700;color:rgba(255,255,255,.65);margin-bottom:14px;">Tap each sentence to explore it — which tells you MORE?</p>
+        <div class="sentence-compare">
+          <div class="sc-bubble simple-s" id="simpleB" onclick="pickSentence('simple')">
+            <div class="sc-b-label">Simple Sentences</div>
+            <div class="sc-b-text">"The bell rang. I left."</div>
+          </div>
+          <div class="sc-bubble complex-s" id="complexB" onclick="pickSentence('complex')">
+            <div class="sc-b-label">Complex Sentence</div>
+            <div class="sc-b-text">"When the bell rang, I left."</div>
+          </div>
+        </div>
+        <div class="hook-reveal" id="hookReveal"></div>
+      </div>
+
+      <div class="li-box">
+        <div class="tag">🎯 LEARNING INTENTION</div>
+        <p>I am learning to <strong>write complex sentences</strong> using the conjunctions <strong>"when"</strong> and <strong>"because"</strong> to show clear logical connections between ideas.</p>
+      </div>
+
+      <div class="sc-box">
+        <div class="tag">✅ SUCCESS CRITERIA — BY THE END I CAN …</div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"></div>
+          <span>Combine two ideas using <strong>"when"</strong> to show <em>time</em>, and <strong>"because"</strong> to show <em>reason</em>.</span>
+        </div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"></div>
+          <span>Use <strong>no comma</strong> when the conjunction is in the <em>middle</em> of the sentence.</span>
+        </div>
+        <div class="sc-row">
+          <div class="sc-dot" onclick="toggleSC(this)"></div>
+          <span>Use a <strong>comma after the dependent clause</strong> when "when" or "because" starts the sentence.</span>
+        </div>
+        <p style="font-size:.74rem;margin-top:8px;color:var(--teal);">💡 Tick each box as you grow more confident!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 1 · DIRECT INSTRUCTION
+  ═══════════════════════════════════════ -->
+  <div class="panel" id="p1">
+    <div class="ph c1">
+      <div class="ph-icon">🧠</div>
+      <div class="ph-title">
+        <h2>LEARN — The Architecture of Complex Sentences</h2>
+        <p>Two clauses + one conjunction = a powerful idea</p>
+      </div>
+      <span class="ph-time">⏱ 5–20 min</span>
+    </div>
+    <div class="pb">
+
+      <div style="background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.15);border-radius:18px;padding:18px 20px;margin-bottom:18px;">
+        <p style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.95rem;color:var(--gold);margin-bottom:10px;">🏛️ ANATOMY OF A COMPLEX SENTENCE</p>
+        <p style="font-size:.87rem;font-weight:600;line-height:1.7;color:rgba(255,255,255,.88);">A complex sentence has two parts called <strong>clauses</strong>, joined by a <strong>conjunction</strong>:</p>
+        <div style="margin:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <span style="background:rgba(255,209,102,.25);border:2px solid var(--gold);border-radius:12px;padding:6px 14px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.88rem;color:var(--gold);">Independent Clause<br><span style="font-size:.72rem;font-weight:600;opacity:.8;">(can stand alone)</span></span>
+          <span style="font-size:1.4rem;color:white;font-weight:800;">+</span>
+          <span style="background:rgba(58,134,255,.3);border:2px solid var(--when);border-radius:12px;padding:6px 14px;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:.88rem;color:#7eb8ff;">when / because</span>
+          <span style="font-size:1.4rem;color:white;font-weight:800;">+</span>
+          <span style="background:rgba(6,214,160,.2);border:2px solid var(--teal);border-radius:12px;padding:6px 14px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.88rem;color:var(--teal);">Dependent Clause<br><span style="font-size:.72rem;font-weight:600;opacity:.8;">(needs the other part)</span></span>
+        </div>
+      </div>
+
+      <div class="clause-legend">
+        <div class="cl-item"><div class="cl-dot ind"></div>Independent clause (gold)</div>
+        <div class="cl-item"><div class="cl-dot dep"></div>Dependent clause (teal)</div>
+        <div class="cl-item" style="color:#ff9f43;">● comma position (orange)</div>
+      </div>
+
+      <div class="conj-pair">
+        <!-- BECAUSE -->
+        <div class="conj-card cc-because">
+          <div class="cc-word">because</div>
+          <div class="cc-meaning">📌 Introduces a REASON or CAUSE</div>
+          <div class="rule-block">
+            <div class="rb-rule">📝 Middle position — NO comma</div>
+            <div class="rb-example">
+              <span class="clause-ind">I was happy</span> <span class="conj-tag">because</span> <span class="clause-dep">I got a new book</span>.
+            </div>
+          </div>
+          <div class="rule-block">
+            <div class="rb-rule">📝 Start position — COMMA after dependent clause</div>
+            <div class="rb-example">
+              <span class="conj-tag">Because</span> <span class="clause-dep">I got a new book</span><span class="comma-tag">,</span> <span class="clause-ind">I was happy</span>.
+            </div>
+          </div>
+        </div>
+        <!-- WHEN -->
+        <div class="conj-card cc-when">
+          <div class="cc-word">when</div>
+          <div class="cc-meaning">⏱️ Introduces a TIME or CONDITION</div>
+          <div class="rule-block">
+            <div class="rb-rule">📝 Middle position — NO comma</div>
+            <div class="rb-example">
+              <span class="clause-ind">I ran inside</span> <span class="conj-tag">when</span> <span class="clause-dep">it started raining</span>.
+            </div>
+          </div>
+          <div class="rule-block">
+            <div class="rb-rule">📝 Start position — COMMA after dependent clause</div>
+            <div class="rb-example">
+              <span class="conj-tag">When</span> <span class="clause-dep">it started raining</span><span class="comma-tag">,</span> <span class="clause-ind">I ran inside</span>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:rgba(255,159,67,.12);border:3px solid #ff9f43;border-radius:18px;padding:18px 20px;margin-bottom:18px;">
+        <p style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.95rem;color:#ff9f43;margin-bottom:8px;">🔑 THE COMMA RULE — Easy to Remember!</p>
+        <p style="font-size:.87rem;font-weight:600;line-height:1.75;color:rgba(255,255,255,.88);">
+          🔵 <strong>Conjunction in the MIDDLE?</strong> → <em>No comma needed.</em><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"I wore a coat <strong>because</strong> it was cold." ✅<br><br>
+          🟠 <strong>Conjunction at the START?</strong> → <em>Add a comma after the dependent clause.</em><br>
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"<strong>Because</strong> it was cold<span class="comma-tag">,</span> I wore a coat." ✅
+        </p>
+      </div>
+
+      <div class="write-box" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);">
+        <label style="color:var(--gold);">📝 Quick Think — Add the correct conjunction and punctuation:</label>
+        <textarea placeholder="The dog barked ___ it heard a noise. &#10;___ the sun went down, the temperature dropped." style="color:white;background:transparent;"></textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 2 · SENTENCE BUILDER DEMO
+  ═══════════════════════════════════════ -->
+  <div class="panel" id="p2">
+    <div class="ph c2">
+      <div class="ph-icon">🏗️</div>
+      <div class="ph-title">
+        <h2>BUILD — Watch Sentences Come Together</h2>
+        <p>See how two simple ideas become one powerful sentence</p>
+      </div>
+      <span class="ph-time">⏱ Construction Zone!</span>
+    </div>
+    <div class="pb">
+
+      <div class="builder-demo">
+        <h3>🔨 HOW TO BUILD A COMPLEX SENTENCE — 3 Steps</h3>
+        <div class="build-step"><div class="bs-num">1</div><span>Start with <strong>two simple sentences</strong>. Ask: does one show a <em>reason</em> (→ because) or a <em>time</em> (→ when)?</span></div>
+        <div class="build-step"><div class="bs-num">2</div><span>Choose your <strong>conjunction</strong> and decide where it goes — <em>middle</em> (no comma) or <em>start</em> (comma needed).</span></div>
+        <div class="build-step"><div class="bs-num">3</div><span>Check your <strong>punctuation</strong>: is there a capital letter at the start and a full stop at the end?</span></div>
+      </div>
+
+      <div id="builderItems"></div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 3 · GUIDED PRACTICE
+  ═══════════════════════════════════════ -->
+  <div class="panel" id="p3">
+    <div class="ph c3">
+      <div class="ph-icon">🧩</div>
+      <div class="ph-title">
+        <h2>COMBINE — Join the Ideas!</h2>
+        <p>Choose the right conjunction and sentence order</p>
+      </div>
+      <span class="ph-time">⏱ 20–35 min</span>
+    </div>
+    <div class="pb">
+      <div class="star-row" id="starRow"></div>
+      <div id="gpContainer"></div>
+      <div class="write-box" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);margin-top:4px;">
+        <label style="color:var(--teal);">📝 Write your favourite combined sentence from above, all by yourself!</label>
+        <textarea placeholder="Because the referee blew his whistle, the game started." style="color:white;background:transparent;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 4 · INDIVIDUAL TASK
+  ═══════════════════════════════════════ -->
+  <div class="panel" id="p4">
+    <div class="ph c4">
+      <div class="ph-icon">✏️</div>
+      <div class="ph-title">
+        <h2>MY TURN — Write Your Own!</h2>
+        <p>One "because" sentence + one "when" sentence</p>
+      </div>
+      <span class="ph-time">⏱ 35–45 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="my-task mt-because">
+        <h3>🔴 Sentence 1 — Use <em>"because"</em> to explain a reason</h3>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.6);margin-bottom:10px;">Tap a starter if you need one, then complete the sentence!</p>
+        <div class="starter-chips">
+          <div class="s-chip" onclick="insertStarter('wbB','I missed the bus because')">I missed the bus because…</div>
+          <div class="s-chip" onclick="insertStarter('wbB','Because it was raining,')">Because it was raining, …</div>
+          <div class="s-chip" onclick="insertStarter('wbB','She smiled because')">She smiled because…</div>
+          <div class="s-chip" onclick="insertStarter('wbB','Because he studied hard,')">Because he studied hard, …</div>
+        </div>
+        <div class="write-box">
+          <label>✍️ Write your "because" sentence</label>
+          <textarea id="wbB" placeholder="I wore a coat because it was cold outside."></textarea>
+        </div>
+      </div>
+
+      <div class="my-task mt-when">
+        <h3>🔵 Sentence 2 — Use <em>"when"</em> to show a time</h3>
+        <p style="font-size:.82rem;color:rgba(255,255,255,.6);margin-bottom:10px;">Tap a starter to begin, then complete the idea!</p>
+        <div class="starter-chips">
+          <div class="s-chip" onclick="insertStarter('wbW','I felt nervous when')">I felt nervous when…</div>
+          <div class="s-chip" onclick="insertStarter('wbW','When the alarm rang,')">When the alarm rang, …</div>
+          <div class="s-chip" onclick="insertStarter('wbW','The crowd cheered when')">The crowd cheered when…</div>
+          <div class="s-chip" onclick="insertStarter('wbW','When the lesson ended,')">When the lesson ended, …</div>
+        </div>
+        <div class="write-box">
+          <label>✍️ Write your "when" sentence</label>
+          <textarea id="wbW" placeholder="When the referee blew his whistle, the game started."></textarea>
+        </div>
+      </div>
+
+      <div class="self-check">
+        <p>✅ <strong>Self-check before moving on:</strong><br>
+        🔵 Did you use <strong>"because"</strong> to explain a <em>reason</em>?<br>
+        🔵 Did you use <strong>"when"</strong> to show a <em>time</em>?<br>
+        🟠 If your conjunction is at the <em>start</em>, did you add a <strong>comma</strong> after the dependent clause?<br>
+        🟢 Capital letter at the start? Full stop at the end?</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       PANEL 5 · WRAP-UP
+  ═══════════════════════════════════════ -->
+  <div class="panel" id="p5">
+    <div class="ph c5">
+      <div class="ph-icon">🏆</div>
+      <div class="ph-title">
+        <h2>FINISH — Wrap-Up &amp; Homework</h2>
+        <p>You're a Sentence Architect now!</p>
+      </div>
+      <span class="ph-time">⏱ 45–50 min</span>
+    </div>
+    <div class="pb">
+
+      <div class="recap-banner">
+        <div class="rb-i">🏗️⭐🏗️</div>
+        <h3>You built complex sentences that show real connections!</h3>
+        <p>Using <strong>"when"</strong> and <strong>"because"</strong> turns two flat ideas into one rich, logical sentence — and the comma rule makes it look sharp and professional.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;">
+        <div style="background:rgba(230,57,70,.15);border:3px solid var(--because);border-radius:16px;padding:14px;text-align:center;">
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.5rem;color:var(--because);margin-bottom:6px;">because</div>
+          <p style="font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);line-height:1.5;">Shows a <strong>REASON</strong> or cause<br>Comma only when it starts the sentence</p>
+        </div>
+        <div style="background:rgba(58,134,255,.15);border:3px solid var(--when);border-radius:16px;padding:14px;text-align:center;">
+          <div style="font-family:'Baloo 2',sans-serif;font-weight:800;font-size:1.5rem;color:var(--when);margin-bottom:6px;">when</div>
+          <p style="font-size:.8rem;font-weight:700;color:rgba(255,255,255,.8);line-height:1.5;">Shows a <strong>TIME</strong> or condition<br>Comma only when it starts the sentence</p>
+        </div>
+      </div>
+
+      <div class="hw-card">
+        <h3>📚 HOMEWORK — Sentence Upgrade!</h3>
+        <div class="hw-step"><div class="hs-num">1</div><span>Find a story or report you've written recently.</span></div>
+        <div class="hw-step"><div class="hs-num">2</div><span>Look for two places where two short ideas sit next to each other and feel choppy.</span></div>
+        <div class="hw-step"><div class="hs-num">3</div><span>Combine them using <strong>"when"</strong> or <strong>"because"</strong> — check if you need a comma!</span></div>
+        <div class="hw-step"><div class="hs-num">4</div><span>Bring your upgraded sentences to the next session to share.</span></div>
+      </div>
+
+      <div class="final-check">
+        <h3>✅ MY CHECKLIST — Tick what you can do!</h3>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I can explain the difference between an independent and a dependent clause.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I can use <strong>"because"</strong> to join two ideas and explain a reason.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I can use <strong>"when"</strong> to join two ideas and show a time.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I know to add a comma when the conjunction starts the sentence.</span></div>
+        <div class="fc-row" onclick="tickFC(this)"><div class="fc-box">✓</div><span>I wrote my own "because" and "when" sentences with correct punctuation.</span></div>
+      </div>
+
+      <div class="badge-box" id="badgeBox">
+        <div class="bb-i">🏗️🏅✨</div>
+        <h3>SENTENCE ARCHITECT BADGE EARNED!</h3>
+        <p>Session 8 of 10 complete! Your writing now shows clear, logical connections between ideas. Two more sessions and you'll be a master architect. See you next time!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- NAV FOOTER -->
+  <div class="nav-foot">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>← BACK</button>
+    <span class="step-ctr" id="stepCtr">PART 1 OF 6</span>
+    <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">NEXT →</button>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════ NAV ═══════════════════ */
+let cur = 0; const N = 6;
+function goTo(n){
+  document.querySelectorAll('.panel').forEach((p,i)=>{ p.classList.toggle('active',i===n); if(i===n){p.style.animation='none';void p.offsetWidth;p.style.animation='';} });
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===n));
+  cur=n;
+  document.getElementById('prevBtn').disabled=n===0;
+  document.getElementById('nextBtn').disabled=n===N-1;
+  document.getElementById('stepCtr').textContent=`PART ${n+1} OF ${N}`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(n===2) initBuilder();
+  if(n===3) initGP();
+}
+function navigate(d){ goTo(Math.max(0,Math.min(N-1,cur+d))); }
+
+/* ═══════════════════ HOOK ═══════════════════ */
+function pickSentence(type){
+  const simB=document.getElementById('simpleB'), comB=document.getElementById('complexB'), rev=document.getElementById('hookReveal');
+  simB.classList.remove('picked'); comB.classList.remove('picked');
+  if(type==='simple'){
+    simB.classList.add('picked');
+    rev.innerHTML='🤔 <strong>"The bell rang. I left."</strong> — These are two separate facts. They feel choppy and disconnected. We don\'t know <em>why</em> you left or <em>when</em> exactly. It gets the job done, but it\'s flat.';
+    rev.classList.add('show');
+  } else {
+    comB.classList.add('picked');
+    rev.innerHTML='✨ <strong>"When the bell rang, I left."</strong> — Now we can see the connection! The word <strong>"when"</strong> tells us the leaving happened at the exact moment the bell rang. One sentence does the work of two — and sounds much more mature! Notice the <strong>comma</strong> after "rang" because "When" starts the sentence.';
+    rev.classList.add('show');
+    launchConfetti();
+  }
+}
+
+/* ═══════════════════ SC TICKS ═══════════════════ */
+function toggleSC(el){ el.classList.toggle('done'); el.textContent=el.classList.contains('done')?'✓':''; }
+
+/* ═══════════════════ BUILDER DEMO ═══════════════════ */
+const builderData = [
+  {
+    id:1, s1:'I wore a coat.', s2:'It was cold.',
+    conj:'because', why:'One idea explains WHY the other happened → because',
+    options:[
+      {label:'Middle: Independent + because + Dependent (no comma)', text:'I wore a coat because it was cold.', correct:true},
+      {label:'Start: Because + Dependent, + Independent (comma!)', text:'Because it was cold, I wore a coat.', correct:true},
+    ]
+  },
+  {
+    id:2, s1:'The game started.', s2:'The referee blew his whistle.',
+    conj:'when', why:'One idea tells us WHEN the other happened → when',
+    options:[
+      {label:'Middle: Independent + when + Dependent (no comma)', text:'The game started when the referee blew his whistle.', correct:true},
+      {label:'Start: When + Dependent, + Independent (comma!)', text:'When the referee blew his whistle, the game started.', correct:true},
+    ]
+  },
+  {
+    id:3, s1:'She felt nervous.', s2:'She walked onto the stage.',
+    conj:'when', why:'The nervousness happened at the moment of walking on stage → when',
+    options:[
+      {label:'Middle: Independent + when + Dependent (no comma)', text:'She felt nervous when she walked onto the stage.', correct:true},
+      {label:'Start: When + Dependent, + Independent (comma!)', text:'When she walked onto the stage, she felt nervous.', correct:true},
+    ]
+  },
+];
+
+function initBuilder(){
+  const con=document.getElementById('builderItems');
+  if(con.children.length) return;
+  builderData.forEach((item,idx)=>{
+    const div=document.createElement('div');
+    div.style.cssText='background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.15);border-radius:20px;padding:20px;margin-bottom:16px;';
+    div.innerHTML=`
+      <p style="font-family:'Baloo 2',sans-serif;font-weight:700;font-size:.82rem;color:var(--gold);margin-bottom:10px;">🔨 PAIR ${idx+1}</p>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        <span style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:7px 14px;font-family:'Baloo 2',sans-serif;font-size:.92rem;font-weight:600;color:white;">${item.s1}</span>
+        <span style="font-size:1.3rem;color:var(--gold);font-weight:800;">+</span>
+        <span style="background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:12px;padding:7px 14px;font-family:'Baloo 2',sans-serif;font-size:.92rem;font-weight:600;color:white;">${item.s2}</span>
+      </div>
+      <p style="font-size:.8rem;font-weight:700;color:var(--teal);margin-bottom:12px;">🤔 ${item.why}</p>
+      <p style="font-size:.8rem;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:8px;">Tap a version to see it built:</p>
+      <div style="display:flex;flex-direction:column;gap:8px;" id="bOpts${item.id}">
+        ${item.options.map((opt,oi)=>`<div onclick="revealBuilt(${item.id},${oi})" style="background:rgba(255,255,255,.07);border:2.5px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;cursor:pointer;transition:all .2s;font-family:'Baloo 2',sans-serif;font-size:.85rem;font-weight:600;color:rgba(255,255,255,.75);" id="bOpt${item.id}-${oi}">📌 ${opt.label}</div>`).join('')}
+      </div>
+      <div id="bRes${item.id}" style="display:none;margin-top:12px;background:rgba(6,214,160,.15);border:3px solid var(--teal);border-radius:14px;padding:14px;font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:700;color:white;"></div>
+    `;
+    con.appendChild(div);
+  });
+}
+
+function revealBuilt(id, oi){
+  const item=builderData.find(x=>x.id===id);
+  const opt=item.options[oi];
+  const btn=document.getElementById(`bOpt${id}-${oi}`);
+  btn.style.background='rgba(6,214,160,.2)'; btn.style.borderColor='var(--teal)'; btn.style.color='white';
+  const res=document.getElementById('bRes'+id);
+  const hasComma=opt.text.includes(',');
+  const commaTip=hasComma?'Notice the <span style="color:#ff9f43;font-weight:800;">comma</span> after the dependent clause — it\'s there because the conjunction starts the sentence!':'No comma needed here — the conjunction is in the <em>middle</em> of the sentence.';
+  res.innerHTML=`✅ <em>"${opt.text}"</em><br><span style="font-size:.82rem;opacity:.85;">${commaTip}</span>`;
+  res.style.display='block'; res.style.animation='none'; void res.offsetWidth; res.style.animation='slideUp .3s ease';
+}
+
+/* ═══════════════════ GUIDED PRACTICE ═══════════════════ */
+const gpData = [
+  {id:1,s1:'I wore a coat.',s2:'It was cold.',conj:'because',tag:'tb',tagLabel:'📌 because',
+    options:[
+      {text:'I wore a coat because it was cold.',correct:true,tip:'Perfect! "because" sits in the middle — no comma needed. ✅'},
+      {text:'Because it was cold, I wore a coat.',correct:true,tip:'Excellent! "Because" starts the sentence so there\'s a comma after "cold". ✅'},
+      {text:'Because I wore a coat, it was cold.',correct:false,tip:'Hmm — that reverses the logic! The cold caused the coat, not the other way around. 🤔'},
+    ]
+  },
+  {id:2,s1:'The game started.',s2:'The referee blew his whistle.',conj:'when',tag:'tw',tagLabel:'⏱ when',
+    options:[
+      {text:'The game started when the referee blew his whistle.',correct:true,tip:'"when" in the middle — no comma. The meaning is clear! ✅'},
+      {text:'When the referee blew his whistle, the game started.',correct:true,tip:'"When" starts the sentence, so there\'s a comma after "whistle". ✅'},
+      {text:'When the game started, the referee blew his whistle.',correct:false,tip:'Close — but that changes the meaning! The whistle causes the start, not the other way around. 🤔'},
+    ]
+  },
+  {id:3,s1:'She read all night.',s2:'The book was so exciting.',conj:'because',tag:'tb',tagLabel:'📌 because',
+    options:[
+      {text:'She read all night because the book was so exciting.',correct:true,tip:'Great choice! "because" explains the reason she read all night. No comma needed in the middle. ✅'},
+      {text:'Because the book was so exciting, she read all night.',correct:true,tip:'Well done! Starting with "Because" needs a comma — you nailed the punctuation! ✅'},
+      {text:'The book was so exciting because she read all night.',correct:false,tip:'That reverses the cause and effect — the exciting book caused the reading, not the opposite! Try again. 🤔'},
+    ]
+  },
+  {id:4,s1:'The lights went out.',s2:'The storm hit.',conj:'when',tag:'tw',tagLabel:'⏱ when',
+    options:[
+      {text:'The lights went out when the storm hit.',correct:true,tip:'"when" in the middle — no comma. Clear and correct! ✅'},
+      {text:'When the storm hit, the lights went out.',correct:true,tip:'"When" at the start needs a comma after "hit". Spot on! ✅'},
+      {text:'When the lights went out, the storm hit.',correct:false,tip:'Hmm — the storm caused the lights to go out, not the other way round. Check the logic! 🤔'},
+    ]
+  },
+];
+let gpScore=0; const gpAnswered={};
+
+function initGP(){
+  const row=document.getElementById('starRow');
+  if(!row.children.length){ for(let i=0;i<gpData.length;i++){const s=document.createElement('span');s.className='star-slot';s.id='gpstar'+i;s.textContent='⭐';row.appendChild(s);} }
+  const con=document.getElementById('gpContainer');
+  if(con.children.length) return;
+  gpData.forEach((item,i)=>{
+    const div=document.createElement('div');
+    div.className='gp-item';
+    const opts=item.options.map((opt,oi)=>`<div class="ord-btn" id="gord${item.id}-${oi}" onclick="answerGP(${item.id},${oi})">${opt.text}</div>`).join('');
+    div.innerHTML=`
+      <div class="gp-tag ${item.tag}">${item.tagLabel} — Pair ${i+1}</div>
+      <div class="simple-pair">
+        <span class="sp-bubble">${item.s1}</span>
+        <span class="sp-plus">+</span>
+        <span class="sp-bubble">${item.s2}</span>
+      </div>
+      <p class="gp-prompt">Which combination is <em>correct</em> in meaning AND punctuation? Tap it!</p>
+      <div class="order-choice show" id="gp-opts${item.id}">${opts}</div>
+      <div class="gp-result" id="gpres${item.id}"></div>
+    `;
+    con.appendChild(div);
+  });
+}
+
+function answerGP(id, oi){
+  if(gpAnswered[id]) return;
+  const item=gpData.find(x=>x.id===id);
+  const opt=item.options[oi];
+  const btn=document.getElementById(`gord${id}-${oi}`);
+  const res=document.getElementById('gpres'+id);
+  if(opt.correct){
+    gpAnswered[id]=true;
+    btn.classList.add('correct-ord');
+    document.querySelectorAll(`#gp-opts${id} .ord-btn`).forEach(b=>b.style.pointerEvents='none');
+    res.innerHTML=`✅ <strong>${opt.tip}</strong>`;
+    res.classList.add('show'); res.classList.remove('wrong-fb');
+    gpScore++;
+    document.getElementById('gpstar'+(gpScore-1)).classList.add('lit');
+    launchConfetti();
+  } else {
+    btn.classList.add('wrong-ord');
+    setTimeout(()=>btn.classList.remove('wrong-ord'),600);
+    res.innerHTML=`❌ ${opt.tip}`;
+    res.classList.add('show','wrong-fb');
+    setTimeout(()=>{ res.classList.remove('show','wrong-fb'); },2200);
+  }
+}
+
+/* ═══════════════════ STARTERS ═══════════════════ */
+function insertStarter(id, text){ const ta=document.getElementById(id); ta.value=text+' '; ta.focus(); }
+
+/* ═══════════════════ FINAL CHECKLIST ═══════════════════ */
+function tickFC(row){ const box=row.querySelector('.fc-box'); box.classList.toggle('ticked'); box.style.color=box.classList.contains('ticked')?'white':'transparent'; const t=document.querySelectorAll('.fc-box.ticked').length; if(t>=4) document.getElementById('badgeBox').classList.add('show'); }
+
+/* ═══════════════════ CONFETTI ═══════════════════ */
+function launchConfetti(){
+  const emojis=['⭐','✨','🎉','🌟','💫','🏗️','🎊'];
+  const wrap=document.createElement('div'); wrap.className='c-burst'; document.body.appendChild(wrap);
+  for(let i=0;i<9;i++){
+    const b=document.createElement('div'); b.className='c-blob';
+    b.textContent=emojis[i%emojis.length];
+    const angle=Math.random()*360, dist=60+Math.random()*90;
+    b.style.setProperty('--dx',Math.cos(angle*Math.PI/180)*dist+'px');
+    b.style.setProperty('--dy',Math.sin(angle*Math.PI/180)*dist-70+'px');
+    b.style.animationDelay=(i*.07)+'s'; b.style.left=(Math.random()*60-30)+'px'; b.style.top=(Math.random()*40-20)+'px';
+    wrap.appendChild(b);
+  }
+  setTimeout(()=>wrap.remove(),1400);
+}
+</script>
+</body>
+</html>
